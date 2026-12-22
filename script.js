@@ -174,51 +174,109 @@ CONFIG.memories.forEach((m) => {
 lb.onclick = () => (lb.hidden = true);
 addEventListener("keydown", (e) => { if (e.key === "Escape") lb.hidden = true; });
 
-/* ---------- 3D scroll gallery ---------- */
+/* ---------- 3D swipe gallery ----------
+   Swipe/drag left or right to rotate. This block also adds the small CSS and
+   the arrow buttons it needs, so only script.js has to change. */
 (function () {
-  const ring = $("#ring"), track = $("#gTrack"), cap = $("#gCap"), hint = $("#gHint");
+  // CSS overrides (replace the old scroll-driven layout)
+  const css = document.createElement("style");
+  css.textContent = `
+    .gTrack{height:auto!important}
+    .gStage{position:relative!important;height:92vh;height:92svh;min-height:520px;
+      touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+    .gStage.drag{cursor:grabbing}
+    .gNav{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;
+      border:1.5px solid #f5d6a0;background:rgba(28,16,48,.7);color:#f5d6a0;font-size:1.8rem;
+      line-height:1;cursor:pointer;z-index:5;touch-action:manipulation}
+    .gNav.prev{left:calc(8px + env(safe-area-inset-left))}
+    .gNav.next{right:calc(8px + env(safe-area-inset-right))}
+    .gNav:active{background:#f5d6a0;color:#1c1030}`;
+  document.head.appendChild(css);
+
+  const stage = document.querySelector(".gStage"), ring = $("#ring"),
+        cap = $("#gCap"), hint = $("#gHint");
+  hint.textContent = "Swipe left or right to turn";
+
+  const prev = document.createElement("button");
+  prev.className = "gNav prev"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous photo");
+  const next = document.createElement("button");
+  next.className = "gNav next"; next.textContent = "›"; next.setAttribute("aria-label", "Next photo");
+  stage.append(prev, next);
+
   const items = CONFIG.gallery, n = items.length, step = 360 / n;
-  const panels = items.map((g, i) => {
+  const panels = items.map((g) => {
     const p = document.createElement("div");
     p.className = "panel"; p.textContent = "♥";
     const img = document.createElement("img");
     img.alt = g.caption; img.src = g.img; img.draggable = false;
     img.onerror = () => img.remove();
-    p.appendChild(img);
-    p.onclick = () => {
-      if (!p.querySelector("img")) return;
-      lb.querySelector("img").src = g.img;
-      lb.querySelector("p").textContent = g.caption;
-      lb.hidden = false;
-    };
-    ring.appendChild(p);
+    p.appendChild(img); ring.appendChild(p);
     return p;
   });
-  let radius = 0, cur = 0, target = 0, shown = -1;
+
+  let radius = 0, cur = 0, vel = 0, snapTo = null, dragging = false,
+      lastX = 0, moved = 0, visible = false, front = 0;
+
   function layout() {
     radius = (ring.offsetWidth / 2) / Math.tan(Math.PI / n) * 1.12;
     panels.forEach((p, i) => (p.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`));
   }
-  function progress() {
-    const r = track.getBoundingClientRect();
-    const total = r.height - innerHeight;
-    return Math.min(1, Math.max(0, -r.top / total));
-  }
+  const nearest = () => Math.round(cur / step) * step;
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".gNav")) return;
+    dragging = true; snapTo = null; vel = 0;
+    lastX = e.clientX; moved = 0;
+    stage.classList.add("drag");
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX;
+    moved += Math.abs(dx);
+    cur -= dx * 0.45;      // swipe right -> photos move right
+    vel = -dx * 0.45;
+    if (moved > 6) hint.classList.add("hide");
+  });
+  const end = (e) => {
+    if (!dragging) return;
+    dragging = false; stage.classList.remove("drag");
+    if (moved < 6 && e.type === "pointerup") {        // a tap opens the front photo
+      const g = items[front];
+      if (panels[front].querySelector("img")) {
+        lb.querySelector("img").src = g.img;
+        lb.querySelector("p").textContent = g.caption;
+        lb.hidden = false;
+      }
+    }
+  };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+
+  function go(dir) { hint.classList.add("hide"); snapTo = nearest() + dir * step; vel = 0; }
+  prev.onclick = () => go(-1);
+  next.onclick = () => go(1);
+
   function frame() {
-    const p = progress();
-    target = p * (n - 1) * step;
-    cur += (target - cur) * 0.12;
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    if (!dragging) {
+      if (snapTo === null) {
+        cur += vel; vel *= 0.94;
+        if (Math.abs(vel) < 0.15) snapTo = nearest();
+      }
+      if (snapTo !== null) cur += (snapTo - cur) * 0.14;
+    }
     ring.style.transform = `translateZ(${-radius}px) rotateX(-6deg) rotateY(${-cur}deg)`;
-    let best = 0, bestF = -1;
+    let bestF = -1;
     panels.forEach((el, i) => {
       const f = Math.cos(((i * step - cur) * Math.PI) / 180);
       el.style.opacity = (0.3 + 0.7 * Math.max(0, f)).toFixed(2);
-      if (f > bestF) { bestF = f; best = i; }
+      if (f > bestF) { bestF = f; front = i; }
     });
-    if (best !== shown) { shown = best; cap.textContent = items[best].caption; }
-    hint.classList.toggle("hide", p > 0.04);
-    requestAnimationFrame(frame);
+    if (cap.dataset.i != front) { cap.dataset.i = front; cap.textContent = items[front].caption; }
   }
+  new IntersectionObserver((en) => (visible = en[0].isIntersecting), { threshold: 0.05 }).observe(stage);
   window.layoutGallery = layout;
   addEventListener("resize", layout);
   frame();
