@@ -27,10 +27,10 @@ Nikhil`,
   ],
   // Photos: put images in the images/ folder and change the file names.
   memories: [
-    { date: "Our beginning", title: "may be The first photo together😂", text: "", img: "images/p20.jpeg" },
-    { date: "A favourite day", title: "Thol trip❤️❤️", text: "I would repeat that day forever.", img: "images/p6.jpeg" },
-    { date: "A quiet evening", title: "Just us", text: "No plans, no rush. Somehow my best memory.", img: "images/p10.jpeg" },
-    { date: "", title: "Still choosing you", text: "Every day, in every little way.", img: "images/p1.jpeg" }
+    { date: "Our beginning", title: "may be The first photo together😂", text: "", img: "p20.jpeg" },
+    { date: "A favourite day", title: "Thol trip❤️❤️", text: "I would repeat that day forever.", img: "p6.jpeg" },
+    { date: "A quiet evening", title: "Just us", text: "No plans, no rush. Somehow my best memory.", img: "p10.jpeg" },
+    { date: "", title: "Still choosing you", text: "Every day, in every little way.", img: "p1.jpeg" }
   ],
   reasons: [
     "Your smile🤌🤌",
