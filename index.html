@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1030">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Happy Birthday Shaily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="hearts"></div>
+
+<!-- Opening screen -->
+<section id="intro">
+  <h1>open this cutiee</h1>
+  <button id="openBtn" class="btn">Open your surprise</button>
+</section>
+
+<main id="app" hidden>
+  <button id="musicBtn" aria-label="Play or pause music">♪</button>
+
+  <!-- Hero -->
+  <header class="hero">
+    <p class="small">Today belongs to you</p>
+    <h1 id="typed" aria-label="Happy Birthday Shaily"></h1>
+    <p class="lead" id="heroLine"></p>
+    <a href="#letter" class="scroll">scroll down</a>
+  </header>
+
+  <!-- Letter -->
+  <section id="letter" class="sec">
+    <h2>A letter for you</h2>
+    <div class="envelope" id="envelope" tabindex="0" role="button" aria-expanded="false">
+      <div class="flap"></div>
+      <div class="paper">
+        <p id="letterText"></p>
+      </div>
+      <div class="front"><span>tap to open</span></div>
+    </div>
+  </section>
+
+  <!-- 3D memory scroll -->
+  <section id="gallery" aria-label="Memory gallery">
+    <div class="gTrack" id="gTrack">
+      <div class="gStage">
+        <h2>Memories of us</h2>
+        <div class="ring" id="ring"></div>
+        <p class="gCap" id="gCap"></p>
+        <p class="gHint" id="gHint">Scroll slowly to turn the photos</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section id="memories" class="sec">
+    <h2>Our moments</h2>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- Reasons -->
+  <section id="reasons" class="sec">
+    <h2>Reasons I love you</h2>
+    <p class="note">Tap a card.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- Cake -->
+  <section id="cake" class="sec">
+    <h2>Make a wish, then blow</h2>
+    <div class="cakeWrap">
+      <div class="candles" id="candles"></div>
+      <div class="cakeBody"><i></i><i></i><i></i></div>
+    </div>
+    <p class="note" id="cakeNote">Tap each candle, or use your breath.</p>
+    <div class="row">
+      <button class="btn ghost" id="micBtn">Blow with microphone</button>
+      <button class="btn ghost" id="relightBtn">Light again</button>
+    </div>
+  </section>
+
+  <!-- Wish -->
+  <section id="wish" class="sec sky">
+    <h2>One more wish</h2>
+    <button class="btn" id="wishBtn">Send a shooting star</button>
+    <p class="wishText" id="wishText"></p>
+    <span class="star" id="star"></span>
+  </section>
+
+  <!-- Final -->
+  <section id="final" class="sec">
+    <div class="bigHeart" id="bigHeart">♥</div>
+    <h2>I love you, Shaily.</h2>
+    <p class="lead" id="finalText"></p>
+    <p class="sign" id="sign"></p>
+  </section>
+</main>
+
+<div id="lightbox" hidden><img alt=""><p></p></div>
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+<script src="script.js"></script>
+</body>
+</html>
