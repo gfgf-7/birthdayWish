@@ -18,12 +18,12 @@ Forever yours,
 Nikhil`,
   // 3D scroll gallery: add or remove items freely (5 to 10 photos looks best)
   gallery: [
-    { img: "images/p6.jpeg", caption: "Where it all began" },
-    { img: "images/p7.jpeg", caption: "Your smile, always" },
-    { img: "images/p18.jpeg", caption: "Our little adventures" },
-    { img: "images/p3.jpeg", caption: "Just being us" },
-    { img: "images/p2.jpeg", caption: "My favourite person" },
-    { img: "images/p4.jpeg", caption: "Many more to come" }
+    { img: "p6.jpeg", caption: "Where it all began" },
+    { img: "p7.jpeg", caption: "Your smile, always" },
+    { img: "p18.jpeg", caption: "Our little adventures" },
+    { img: "p3.jpeg", caption: "Just being us" },
+    { img: "p2.jpeg", caption: "My favourite person" },
+    { img: "p4.jpeg", caption: "Many more to come" }
   ],
   // Photos: put images in the images/ folder and change the file names.
   memories: [
